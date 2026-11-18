@@ -5,6 +5,7 @@
 #include <iostream>
 #include <cstdio>
 #include <cctype>
+#include <limits>
 using namespace std;
 
 const int MAX_FILLUPS = 20;
@@ -17,6 +18,7 @@ double costPerMile(double cost, double miles);
 double sumOf(double values[], int count);
 int indexOfSmallest(double values[], int count);
 int indexOfLargest(double values[], int count);
+double getValidNumber();
 
 int main()
 {
@@ -39,16 +41,19 @@ int main()
     char budgetCurrency;
 
     cout << "Enter starting odometer reading: ";
-    cin >> odometer[0];
+    odometer[0] = getValidNumber();
 
     cout << "Enter number of fill-ups: ";
-    cin >> fillups;
+    double countInput = getValidNumber();
 
-    while (fillups < 1 || fillups > MAX_FILLUPS)
+    while (countInput < 1 || countInput > MAX_FILLUPS ||
+        countInput != (int)countInput)
     {
-        cout << "Invalid number. Enter 1 to 20: ";
-        cin >> fillups;
+        cout << "Invalid number. Enter a whole number from 1 to 20: ";
+        countInput = getValidNumber();
     }
+
+    fillups = (int)countInput;
 
     cout << "Enter budget currency (U for USD, C for CAD): ";
     cin >> budgetCurrency;
@@ -62,12 +67,12 @@ int main()
     }
 
     cout << "Enter CAD to USD exchange rate (USD for 1 CAD): ";
-    cin >> exchangeRate;
+    exchangeRate = getValidNumber();
 
     while (exchangeRate <= 0)
     {
         cout << "Enter a positive exchange rate: ";
-        cin >> exchangeRate;
+        exchangeRate = getValidNumber();
     }
 
     for (int i = 0; i < fillups; i++)
@@ -76,16 +81,23 @@ int main()
 
         while (!valid)
         {
-            cout << "Fill-up " << i + 1
-                << " (odometer, amount, G or L, price, total): ";
+            cout << "Fill-up " << i + 1 << endl;
 
-            cin >> odometer[i + 1]
-                >> amount[i]
-                >> unit[i]
-                >> price[i]
-                >> totalSale[i];
+            cout << "Enter odometer reading: ";
+            odometer[i + 1] = getValidNumber();
 
+            cout << "Enter fuel amount: ";
+            amount[i] = getValidNumber();
+
+            cout << "Enter unit (G or L): ";
+            cin >> unit[i];
             unit[i] = toupper(unit[i]);
+
+            cout << "Enter price per unit: ";
+            price[i] = getValidNumber();
+
+            cout << "Enter total sale: ";
+            totalSale[i] = getValidNumber();
 
             if ((unit[i] != 'G' && unit[i] != 'L') ||
                 odometer[i + 1] <= odometer[i] ||
@@ -112,15 +124,17 @@ int main()
             cin >> currency[i];
             currency[i] = toupper(currency[i]);
         }
+
+        cout << endl;
     }
 
     cout << "Enter fuel budget for the trip: ";
-    cin >> budget;
+    budget = getValidNumber();
 
     while (budget < 0)
     {
         cout << "Enter a nonnegative budget: ";
-        cin >> budget;
+        budget = getValidNumber();
     }
 
     // Calculate each leg
@@ -130,10 +144,10 @@ int main()
         gallons[i] = toGallons(amount[i], unit[i]);
         mpg[i] = milesPerGallon(miles[i], gallons[i]);
 
-        // Use the pump's total sale
+        // Use the total sale shown on the pump
         cost[i] = totalSale[i];
 
-        // Convert cost to the budget currency
+        // Convert to the budget currency
         if (currency[i] == 'C' && budgetCurrency == 'U')
         {
             cost[i] = cost[i] * exchangeRate;
@@ -273,4 +287,18 @@ int indexOfLargest(double values[], int count)
     }
 
     return largest;
+}
+
+double getValidNumber()
+{
+    double number;
+
+    while (!(cin >> number))
+    {
+        cout << "Invalid number. Try again: ";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+
+    return number;
 }
