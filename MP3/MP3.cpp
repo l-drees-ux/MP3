@@ -4,6 +4,7 @@
 
 #include <iostream>
 #include <cstdio>
+#include <cctype>
 using namespace std;
 
 const int MAX_FILLUPS = 20;
@@ -20,12 +21,12 @@ int indexOfLargest(double values[], int count);
 int main()
 {
     int fillups;
-
     double odometer[MAX_FILLUPS + 1];
     double amount[MAX_FILLUPS];
     char unit[MAX_FILLUPS];
     double price[MAX_FILLUPS];
     double totalSale[MAX_FILLUPS];
+    char currency[MAX_FILLUPS];
 
     double miles[MAX_FILLUPS];
     double gallons[MAX_FILLUPS];
@@ -34,6 +35,8 @@ int main()
     double costMile[MAX_FILLUPS];
 
     double budget;
+    double exchangeRate;
+    char budgetCurrency;
 
     cout << "Enter starting odometer reading: ";
     cin >> odometer[0];
@@ -43,26 +46,36 @@ int main()
 
     while (fillups < 1 || fillups > MAX_FILLUPS)
     {
-        cout << "Invalid number of fill-ups. Enter 1 to 20: ";
+        cout << "Invalid number. Enter 1 to 20: ";
         cin >> fillups;
+    }
+
+    cout << "Enter budget currency (U for USD, C for CAD): ";
+    cin >> budgetCurrency;
+    budgetCurrency = toupper(budgetCurrency);
+
+    while (budgetCurrency != 'U' && budgetCurrency != 'C')
+    {
+        cout << "Invalid currency. Enter U or C: ";
+        cin >> budgetCurrency;
+        budgetCurrency = toupper(budgetCurrency);
+    }
+
+    cout << "Enter CAD to USD exchange rate (USD for 1 CAD): ";
+    cin >> exchangeRate;
+
+    while (exchangeRate <= 0)
+    {
+        cout << "Enter a positive exchange rate: ";
+        cin >> exchangeRate;
     }
 
     for (int i = 0; i < fillups; i++)
     {
-        cout << "Fill-up " << i + 1
-            << " (odometer, amount, G or L, price, total): ";
+        bool valid = false;
 
-        cin >> odometer[i + 1]
-            >> amount[i]
-            >> unit[i]
-            >> price[i]
-            >> totalSale[i];
-
-        while ((unit[i] != 'G' && unit[i] != 'L') ||
-            odometer[i + 1] <= odometer[i])
+        while (!valid)
         {
-            cout << "Invalid unit or odometer reading. Try again." << endl;
-
             cout << "Fill-up " << i + 1
                 << " (odometer, amount, G or L, price, total): ";
 
@@ -71,11 +84,44 @@ int main()
                 >> unit[i]
                 >> price[i]
                 >> totalSale[i];
+
+            unit[i] = toupper(unit[i]);
+
+            if ((unit[i] != 'G' && unit[i] != 'L') ||
+                odometer[i + 1] <= odometer[i] ||
+                amount[i] <= 0 ||
+                price[i] < 0 ||
+                totalSale[i] < 0)
+            {
+                cout << "Invalid fill-up information. Try again.\n";
+            }
+            else
+            {
+                valid = true;
+            }
+        }
+
+        cout << "Currency for fill-up " << i + 1
+            << " (U for USD, C for CAD): ";
+        cin >> currency[i];
+        currency[i] = toupper(currency[i]);
+
+        while (currency[i] != 'U' && currency[i] != 'C')
+        {
+            cout << "Invalid currency. Enter U or C: ";
+            cin >> currency[i];
+            currency[i] = toupper(currency[i]);
         }
     }
 
     cout << "Enter fuel budget for the trip: ";
     cin >> budget;
+
+    while (budget < 0)
+    {
+        cout << "Enter a nonnegative budget: ";
+        cin >> budget;
+    }
 
     // Calculate each leg
     for (int i = 0; i < fillups; i++)
@@ -83,12 +129,36 @@ int main()
         miles[i] = odometer[i + 1] - odometer[i];
         gallons[i] = toGallons(amount[i], unit[i]);
         mpg[i] = milesPerGallon(miles[i], gallons[i]);
+
+        // Use the pump's total sale
         cost[i] = totalSale[i];
+
+        // Convert cost to the budget currency
+        if (currency[i] == 'C' && budgetCurrency == 'U')
+        {
+            cost[i] = cost[i] * exchangeRate;
+        }
+        else if (currency[i] == 'U' && budgetCurrency == 'C')
+        {
+            cost[i] = cost[i] / exchangeRate;
+        }
+
         costMile[i] = costPerMile(cost[i], miles[i]);
     }
 
+    const char* currencyName;
+
+    if (budgetCurrency == 'U')
+    {
+        currencyName = "USD";
+    }
+    else
+    {
+        currencyName = "CAD";
+    }
+
     // Print report
-    printf("\n");
+    printf("\nFuel Log Report (%s)\n", currencyName);
     printf("Leg      Miles   Gallons     MPG        Cost   Cost/mile\n");
 
     for (int i = 0; i < fillups; i++)
@@ -111,23 +181,26 @@ int main()
     printf("\nTotal miles: %.1f\n", totalMiles);
     printf("Total gallons: %.2f\n", totalGallons);
     printf("Overall MPG: %.1f\n", overallMPG);
-    printf("Total fuel cost: $%.2f\n", totalCost);
-    printf("Overall cost per mile: $%.3f\n", overallCostMile);
+    printf("Total fuel cost: $%.2f %s\n", totalCost, currencyName);
+    printf("Overall cost per mile: $%.3f %s\n",
+        overallCostMile, currencyName);
 
     printf("Cheapest leg per mile: Leg %d\n", cheapest + 1);
     printf("Most expensive leg per mile: Leg %d\n", expensive + 1);
 
     if (totalCost < budget)
     {
-        printf("Under budget by $%.2f\n", budget - totalCost);
+        printf("Under budget by $%.2f %s\n",
+            budget - totalCost, currencyName);
     }
     else if (totalCost > budget)
     {
-        printf("Over budget by $%.2f\n", totalCost - budget);
+        printf("Over budget by $%.2f %s\n",
+            totalCost - budget, currencyName);
     }
     else
     {
-        printf("Exactly on budget by $0.00\n");
+        printf("Exactly on budget by $0.00 %s\n", currencyName);
     }
 
     return 0;

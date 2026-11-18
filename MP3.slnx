@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="MP3/MP3.vcxproj" />
+  <Project Path="MP3/MP3.vcxproj" Id="274b26fc-0a3e-4e0f-8dd1-110a4364d678" />
 </Solution>
