@@ -144,6 +144,16 @@ int main()
         gallons[i] = toGallons(amount[i], unit[i]);
         mpg[i] = milesPerGallon(miles[i], gallons[i]);
 
+        // Calculate cost using amount and price
+        double calculatedCost = fillUpCost(amount[i], price[i]);
+
+        // Check for differences with the pump total
+        if (calculatedCost - totalSale[i] > 0.05 ||
+            totalSale[i] - calculatedCost > 0.05)
+        {
+            printf("Note: Fill-up %d has a cost difference.\n", i + 1);
+        }
+
         // Use the total sale shown on the pump
         cost[i] = totalSale[i];
 
