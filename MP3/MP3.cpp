@@ -224,7 +224,7 @@ int main()
     }
     else
     {
-        printf("Exactly on budget by $0.00 %s\n", currencyName);
+        printf("Exactly on budget\n");
     }
 
     return 0;

@@ -1,0 +1,19 @@
+1. Fuel Cost
+I decided to use the total sale shown on the gas pump instead of calculating the cost using the fuel amount and price. 
+I chose this because the pump total represents what the customer actually paid. I also added a check to compare the calculated cost with the pump total.
+
+2. Gallons and Liters
+I assumed that fuel could be entered in either gallons or liters because the client travels in both the United States and Canada. 
+I used the conversion of 3.78541 liters per gallon so that all fuel amounts are reported in gallons.
+
+3. U.S. and Canadian Currency
+I decided to ask which currency was used at every fill-up because the client travels between the United States and Canada.
+I added a currency input for each fill-up and an exchange rate so the program can convert all costs into the budget's currency.
+
+4. Exchange Rate
+I assumed that one exchange rate could be used for the entire trip. 
+I decided to let the user enter the exchange rate because currency values change over time.
+
+5. Invalid Inputs
+I assumed that users might accidentally enter incorrect information. 
+I added checks for invalid fuel units, odometer readings, fuel amounts, and numbers of fill-ups. I also added a function to handle letters entered when a number is expected.
